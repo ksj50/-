@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Routinix - AI 루틴 추천 & 스마트 달력 관리</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <!-- Remix Icons for crisp UI icons -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dark-theme">
+
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand" id="brand-area" style="cursor: pointer;" title="클릭하여 닉네임 변경">
+        <div class="brand-logo">
+          <i class="ri-sparkling-fill"></i>
+        </div>
+        <div class="brand-text">
+          <h2 id="brand-nickname">김루틴의 루틴</h2>
+          <span id="brand-subtext"><i class="ri-edit-line"></i> 닉네임 변경</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="routines-tab">
+          <i class="ri-checkbox-multiple-line"></i>
+          <span>루틴 & 카테고리</span>
+        </button>
+        <button class="nav-item" data-tab="ai-recommend-tab">
+          <i class="ri-magic-line"></i>
+          <span>AI 루틴 추천</span>
+          <span class="badge-sparkle">AI</span>
+        </button>
+        <button class="nav-item" data-tab="calendar-tab">
+          <i class="ri-calendar-check-line"></i>
+          <span>달성 달력</span>
+        </button>
+        <button class="nav-item" data-tab="settings-tab">
+          <i class="ri-settings-4-line"></i>
+          <span>설정 & API</span>
+        </button>
+      </nav>
+
+      <!-- Streak Widget in Sidebar -->
+      <div class="sidebar-widget streak-card">
+        <div class="streak-icon">
+          <i class="ri-fire-fill"></i>
+        </div>
+        <div class="streak-info">
+          <span class="streak-title">연속 달성 중</span>
+          <span class="streak-count" id="sidebar-streak-count">0 일째</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-title">
+          <h1 id="page-title">루틴 및 카테고리 관리</h1>
+          <p id="page-subtitle">나만의 맞춤 카테고리와 개별 항목을 자유롭게 등록하세요</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-primary" id="btn-quick-create-routine">
+            <i class="ri-add-line"></i> 새 루틴 만들기
+          </button>
+        </div>
+      </header>
+
+      <div class="content-body">
+        <!-- ================= TAB 1: ROUTINES & CATEGORIES ================= -->
+        <section id="routines-tab" class="tab-page active">
+          <!-- Categories Bar -->
+          <div class="section-header">
+            <h3><i class="ri-price-tag-3-line"></i> 카테고리 필터</h3>
+            <button class="btn btn-secondary btn-sm" id="btn-open-category-modal">
+              <i class="ri-add-line"></i> 카테고리 추가
+            </button>
+          </div>
+          <div class="category-pills" id="category-pills-container">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <div class="two-column-grid">
+            <!-- Left: Individual Tasks -->
+            <div class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h4><i class="ri-list-check-3"></i> 등록된 개별 항목 (Tasks)</h4>
+                  <p class="text-muted">루틴 구성의 최소 단위입니다.</p>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="btn-open-task-modal">
+                  <i class="ri-add-line"></i> Task 추가
+                </button>
+              </div>
+              <div class="task-list" id="task-list-container">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+
+            <!-- Right: Created Routines -->
+            <div class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h4><i class="ri-bookmark-3-line"></i> 내 루틴 목록</h4>
+                  <p class="text-muted">실행할 준비가 된 완성된 루틴입니다.</p>
+                </div>
+              </div>
+              <div class="routine-cards-grid" id="routine-cards-container">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 2: AI ROUTINE RECOMMEND ================= -->
+        <section id="ai-recommend-tab" class="tab-page">
+          <div class="ai-hero-banner">
+            <div class="ai-hero-content">
+              <h2><i class="ri-sparkles-line"></i> Gemini AI 루틴 생성기</h2>
+              <p>원하는 카테고리와 운동/활동 항목을 고르면 부상 방지와 최고 효율을 자랑하는 최적 코스를 설계해 드립니다.</p>
+            </div>
+          </div>
+
+          <div class="two-column-grid ai-grid">
+            <!-- Left: Recommendation Input Form -->
+            <div class="glass-card">
+              <h4>1. 추천 조건 설정</h4>
+              
+              <div class="form-group">
+                <label>카테고리 선택</label>
+                <select id="ai-category-select" class="form-control">
+                  <!-- Dynamic categories -->
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>포함하고 싶은 항목 (Task) 선택</label>
+                <div class="task-chip-selector" id="ai-task-selector">
+                  <!-- Task chips populated dynamically -->
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group col">
+                  <label>할당 가능 시간 (분)</label>
+                  <select id="ai-duration-select" class="form-control">
+                    <option value="30">30분 (짧고 굵게)</option>
+                    <option value="60" selected>60분 (표준 추천)</option>
+                    <option value="90">90분 (완벽 세션)</option>
+                    <option value="120">120분 (마스터 루틴)</option>
+                  </select>
+                </div>
+                <div class="form-group col">
+                  <label>운동 / 활동 목적</label>
+                  <select id="ai-goal-select" class="form-control">
+                    <option value="체지방 연소 & 유산소">체지방 연소 & 유산소</option>
+                    <option value="근동반 체력 및 근력 강화">근동반 체력 및 근력 강화</option>
+                    <option value="스트레스 해소 & 리프레시">스트레스 해소 & 리프레시</option>
+                    <option value="업무/학업 집중력 극대화">업무/학업 집중력 극대화</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>현재 컨디션 상태</label>
+                <div class="radio-chip-group" id="ai-condition-chips">
+                  <label class="radio-chip active">
+                    <input type="radio" name="ai-condition" value="최상 (에너제틱)" checked>
+                    <span>🔥 최상 (에너제틱)</span>
+                  </label>
+                  <label class="radio-chip">
+                    <input type="radio" name="ai-condition" value="보통">
+                    <span>👍 보통</span>
+                  </label>
+                  <label class="radio-chip">
+                    <input type="radio" name="ai-condition" value="피곤함 (가볍게)">
+                    <span>😴 피곤함 (가볍게)</span>
+                  </label>
+                </div>
+              </div>
+
+              <button class="btn btn-sparkle btn-block" id="btn-generate-ai-routine">
+                <i class="ri-magic-line"></i> AI 루틴 추천받기
+              </button>
+            </div>
+
+            <!-- Right: AI Output Timeline Result -->
+            <div class="glass-card">
+              <div class="card-header">
+                <h4>2. AI 추천 타임라인 결과</h4>
+                <button class="btn btn-secondary btn-sm" id="btn-save-ai-routine" style="display:none;">
+                  <i class="ri-save-line"></i> 이 추천 루틴 저장하기
+                </button>
+              </div>
+
+              <div class="ai-result-placeholder" id="ai-placeholder">
+                <i class="ri-robot-line"></i>
+                <p>왼쪽 조건 선택 후 <strong>'AI 루틴 추천받기'</strong>를 눌러보세요.</p>
+                <span class="text-sm">입력하지 않은 필수 웜업/쿨다운 단계까지 고려된 코스가 자동 생성됩니다.</span>
+              </div>
+
+              <div class="ai-loading" id="ai-loading" style="display:none;">
+                <div class="spinner"></div>
+                <p>Gemini AI가 가장 효율적인 순서와 타임라인을 계산하는 중입니다...</p>
+              </div>
+
+              <div class="ai-result-content" id="ai-result-container" style="display:none;">
+                <div class="result-meta-box">
+                  <h3 id="res-routine-title">하체 집중 & 체지방 타격 60분 코스</h3>
+                  <div class="meta-tags">
+                    <span class="pill pill-primary" id="res-duration-tag"><i class="ri-time-line"></i> 60분</span>
+                    <span class="pill pill-success" id="res-difficulty-tag"><i class="ri-dashboard-line"></i> 중급</span>
+                  </div>
+                  <p class="ai-coaching-note" id="res-coaching-note"></p>
+                </div>
+
+                <div class="timeline-stepper" id="res-steps-timeline">
+                  <!-- Dynamic steps -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 3: CALENDAR DASHBOARD ================= -->
+        <section id="calendar-tab" class="tab-page">
+          <div class="calendar-header-bar">
+            <div class="calendar-nav">
+              <button class="btn btn-icon" id="cal-prev-month"><i class="ri-arrow-left-s-line"></i></button>
+              <h2 id="calendar-month-year">2026년 8월</h2>
+              <button class="btn btn-icon" id="cal-next-month"><i class="ri-arrow-right-s-line"></i></button>
+            </div>
+
+            <div class="month-stats-summary">
+              <div class="stat-pill">
+                <span class="label">이번 달 완료</span>
+                <span class="value" id="stat-completed-count">0회</span>
+              </div>
+              <div class="stat-pill">
+                <span class="label">달성률</span>
+                <span class="value accent" id="stat-completion-rate">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="two-column-grid calendar-layout">
+            <!-- Left: Calendar Grid -->
+            <div class="glass-card calendar-card">
+              <div class="calendar-weekdays">
+                <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+              </div>
+              <div class="calendar-days-grid" id="calendar-days-grid">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+
+            <!-- Right: Selected Day Log Details -->
+            <div class="glass-card">
+              <div class="card-header">
+                <h4 id="selected-date-title"><i class="ri-calendar-event-line"></i> 8월 2일 달성 내역</h4>
+              </div>
+              <div id="selected-date-logs-container">
+                <!-- Dynamic log cards -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 4: SETTINGS ================= -->
+        <section id="settings-tab" class="tab-page">
+          <div class="glass-card max-w-600">
+            <h3><i class="ri-user-smile-line"></i> 사용자 닉네임 설정</h3>
+            <p class="text-muted">앱 상단 및 사이드바 영역에 표시될 닉네임을 입력하세요.</p>
+            
+            <div class="form-group">
+              <label>닉네임</label>
+              <input type="text" id="user-nickname-input" class="form-control" placeholder="예: 김루틴, 민수, 헬스왕">
+            </div>
+
+            <button class="btn btn-primary" id="btn-save-nickname">닉네임 저장하기</button>
+
+            <hr class="divider">
+
+            <h3><i class="ri-key-2-line"></i> Google Gemini API 설정</h3>
+            <p class="text-muted">실제 Google Gemini API 키를 입력하면 라이브 AI 모델에 직접 연동됩니다. 입력하지 않아도 고성능 AI 시뮬레이터가 작동합니다.</p>
+            
+            <div class="form-group">
+              <label>Gemini API Key</label>
+              <input type="password" id="gemini-api-key-input" class="form-control" placeholder="AIzaSy...">
+            </div>
+
+            <button class="btn btn-primary" id="btn-save-api-key">API 키 저장하기</button>
+
+            <hr class="divider">
+
+            <h3><i class="ri-database-2-line"></i> 샘플 데이터 재설정</h3>
+            <p class="text-muted">초기 시연용 샘플 데이터(운동/아침/공부 카테고리 및 달력 달성 기록)로 초기화합니다.</p>
+            <button class="btn btn-danger btn-sm" id="btn-reset-demo-data">데이터 초기화</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: CREATE TASK -->
+  <div class="modal-overlay" id="task-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>새 개별 항목(Task) 추가</h3>
+        <button class="btn-close" modal-close><i class="ri-close-line"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>항목 이름</label>
+          <input type="text" id="task-name-input" class="form-control" placeholder="예: 레그 프레스, 물 500ml 마시기">
+        </div>
+        <div class="form-group">
+          <label>소속 카테고리</label>
+          <select id="task-category-select" class="form-control">
+            <!-- Dynamic -->
+          </select>
+        </div>
+        <div class="form-group">
+          <label>기본 설정 (선택)</label>
+          <input type="text" id="task-default-input" class="form-control" placeholder="예: 15회 3세트 또는 20분">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" modal-close>취소</button>
+        <button class="btn btn-primary" id="btn-save-task">등록하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CREATE CATEGORY -->
+  <div class="modal-overlay" id="category-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>새 카테고리 추가</h3>
+        <button class="btn-close" modal-close><i class="ri-close-line"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>카테고리 이름</label>
+          <input type="text" id="cat-name-input" class="form-control" placeholder="예: 취미, 자기계발">
+        </div>
+        <div class="form-group">
+          <label>대표 색상</label>
+          <div class="color-picker-chips" id="cat-color-picker">
+            <span class="color-chip active" data-color="#ff5757" style="background:#ff5757;"></span>
+            <span class="color-chip" data-color="#ff914d" style="background:#ff914d;"></span>
+            <span class="color-chip" data-color="#ffde59" style="background:#ffde59;"></span>
+            <span class="color-chip" data-color="#7ed957" style="background:#7ed957;"></span>
+            <span class="color-chip" data-color="#00c2cb" style="background:#00c2cb;"></span>
+            <span class="color-chip" data-color="#5271ff" style="background:#5271ff;"></span>
+            <span class="color-chip" data-color="#8c52ff" style="background:#8c52ff;"></span>
+            <span class="color-chip" data-color="#ff66c4" style="background:#ff66c4;"></span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" modal-close>취소</button>
+        <button class="btn btn-primary" id="btn-save-category">카테고리 생성</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CREATE ROUTINE -->
+  <div class="modal-overlay" id="routine-modal">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h3>새 루틴 수동 생성</h3>
+        <button class="btn-close" modal-close><i class="ri-close-line"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>루틴 제목</label>
+          <input type="text" id="routine-title-input" class="form-control" placeholder="예: 퇴근 후 하체 박살내기 60분">
+        </div>
+        <div class="form-group">
+          <label>메인 카테고리</label>
+          <select id="routine-cat-select" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label>포함할 Task 및 실행 순서</label>
+          <div class="task-selector-list" id="routine-task-select-list">
+            <!-- Dynamic task checkboxes -->
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" modal-close>취소</button>
+        <button class="btn btn-primary" id="btn-save-routine">루틴 저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EXECUTE ROUTINE (RUNNER) -->
+  <div class="modal-overlay" id="runner-modal">
+    <div class="modal-box modal-runner">
+      <div class="modal-header">
+        <div>
+          <span class="badge-running"><i class="ri-play-circle-line"></i> 루틴 실행 중</span>
+          <h3 id="runner-routine-title">퇴근 후 하체 루틴</h3>
+        </div>
+        <button class="btn-close" modal-close><i class="ri-close-line"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="runner-progress-bar">
+          <div class="progress-fill" id="runner-progress" style="width:0%;"></div>
+        </div>
+        <div class="runner-steps" id="runner-steps-container">
+          <!-- Dynamic steps -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-success btn-block" id="btn-complete-routine-run">
+          <i class="ri-check-double-line"></i> 루틴 실행 완료 및 달력 기록하기!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Scripts -->
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ai-service.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
